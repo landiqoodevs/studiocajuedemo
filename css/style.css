@@ -96,3 +96,4 @@ dialog .x{float:right}#sq{width:100%;min-height:50px;padding:0 20px;border-radiu
 .ft{background:#0d0508;border-top:1px solid var(--line);padding:50px 0 20px;font-size:.95rem}.ft .wrap{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:30px}.ft a,.ft .link{display:block;margin:6px 0;text-decoration:none;color:var(--mut);text-align:left}.ft a:hover,.ft .link:hover{color:var(--gold)}.ft b{font-size:1.4rem}.fine{margin-top:30px;color:var(--mut);font-size:.82rem}
 .ib{white-space:nowrap}.bar span:first-child{white-space:nowrap}.ghost-t{-webkit-text-stroke-color:rgba(214,173,98,.16)}
 .demo{white-space:nowrap;flex:0 0 auto}.brand span{white-space:nowrap}
+.bar{align-items:center}.brand{min-width:0}.ib svg{display:block}
