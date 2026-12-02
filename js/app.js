@@ -4,6 +4,7 @@
   var $ = function (s) { return d.querySelector(s); };
 
   function home() {
+    if (!P.length) { $("#bento").innerHTML = '<p class="mut">New bags are coming soon.</p>'; $("#hero").hidden = true; $("#colours").hidden = true; $("#edit").closest("section").hidden = true; U.reveal(); return; }
     var h = $("#heroImg"), sw = $("#swatches");
     sw.innerHTML = P.map(function (p, i) { return '<button class="sw" style="--c:' + p.dot + '" data-i="' + i + '" aria-label="' + p.colour + '" aria-pressed="false"></button>'; }).join("");
     function set(i) {
@@ -15,15 +16,20 @@
     set(0);
     $("#bento").innerHTML = P.map(function (p, i) { return U.card(p, i === 0 ? "feat" : ""); }).join("");
     $("#rail").innerHTML = P.map(function (p) { return '<a class="chip" href="' + U.pUrl(p) + '"><i style="background:' + p.dot + '"></i>' + p.colour + "<small>" + p.finish + "</small></a>"; }).join("");
-    var ed = [[2, 3], [0, 2], [4, 1]]; /* editorial: existing gallery photos (indices to be confirmed by client) */
-    $("#edit").innerHTML = ed.map(function (e) { var p = P[e[0]]; return '<figure class="reveal"><img src="' + U.img(p, e[1]) + '" width="800" height="1000" loading="lazy" decoding="async" alt="' + p.name + ' gallery photo"></figure>'; }).join("");
+    var ed = [[2, 3], [0, 2], [4, 1]].filter(function (e) { return P[e[0]] && P[e[0]].images[e[1]]; }); /* built-in catalogue: the approved photo picks */
+    if (g.CAJUE_CONFIG.LIVE_SOURCE === "supabase" || ed.length < 3) { /* live data: pick up to 3 gallery photos from whatever products exist */
+      var pool = []; P.forEach(function (p, i) { p.images.slice(1).forEach(function (u, k) { pool.push([i, k + 1]); }); });
+      ed = [0, 1, 2].map(function (n) { return pool[Math.floor(n * pool.length / 3)]; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; });
+    }
+    if (!ed.length) $("#edit").closest("section").hidden = true;
+    else $("#edit").innerHTML = ed.map(function (e) { var p = P[e[0]]; return '<figure class="reveal"><img src="' + U.img(p, e[1]) + '" width="800" height="1000" loading="lazy" decoding="async" alt="' + p.name + ' gallery photo"></figure>'; }).join("");
     U.reveal();
   }
 
   function shop() {
     var q = $("#q"), f = $("#f"), s = $("#s"), out = $("#sgrid"), c = $("#count");
     var fin = P.map(function (p) { return p.finish; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
-    f.innerHTML = '<option value="all">All finishes</option>' + fin.map(function (x) { return '<option>' + x + "</option>"; }).join("");
+    f.innerHTML = '<option value="all">All bags</option>' + fin.map(function (x) { return '<option>' + x + "</option>"; }).join("");
     q.value = new URLSearchParams(location.search).get("q") || "";
     function draw() {
       var t = q.value.trim().toLowerCase(), l = P.filter(function (p) { return (f.value === "all" || p.finish === f.value) && (!t || (p.name + " " + p.colour + " " + p.finish).toLowerCase().indexOf(t) > -1); });
@@ -46,11 +52,11 @@
       '<div class="info"><nav class="crumb" aria-label="Breadcrumb"><a href="../index.html">Home</a> / <a href="shop.html">Shop</a> / ' + p.colour + '</nav><h1>' + U.esc(p.name) + '</h1><p class="price big">' + U.price(p) + '</p>' +
       '<p class="lead">' + p.lead + "</p>" + p.body.map(function (x) { return "<p>" + x + "</p>"; }).join("") +
       (p.list ? '<ul class="dets">' + p.list.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>" : "") + (p.end ? '<p class="em">' + p.end + "</p>" : "") +
-      '<dl>' + p.specs.map(function (r) { return "<div><dt>" + r[0] + "</dt><dd>" + r[1] + "</dd></div>"; }).join("") + '</dl>' +
-      '<div class="buy"><div class="q lg"><button id="qm" aria-label="Fewer">−</button><output id="qv">1</output><button id="qp" aria-label="More">+</button></div><button class="btn" id="addB" data-add="' + p.id + '" data-qty="1">Add to bag</button><button class="btn ghost" data-wa="enquiry" data-id="' + p.id + '">Ask on WhatsApp</button></div>' +
+      '<dl>' + (p.specs || []).map(function (r) { return "<div><dt>" + r[0] + "</dt><dd>" + r[1] + "</dd></div>"; }).join("") + '</dl>' +
+      '<div class="buy"><div class="q lg"><button id="qm" aria-label="Fewer">−</button><output id="qv">1</output><button id="qp" aria-label="More">+</button></div>' + (p.soldOut ? '<button class="btn" disabled>Sold out</button>' : '<button class="btn" id="addB" data-add="' + p.id + '" data-qty="1">Add to bag</button>') + '<button class="btn ghost" data-wa="enquiry" data-id="' + p.id + '">Ask on WhatsApp</button></div>' +
       '<p class="mut sm">Made to order, ready in 5-7 days. Delivery time and charges depend on your location and are confirmed with you on WhatsApp before you pay.</p></div></div>' +
       '<section class="sec light"><div class="wrap"><h2>More from the collection</h2><div class="rel">' + P.filter(function (x) { return x !== p; }).map(function (x) { return U.card(x); }).join("") + "</div></div></section>";
-    var qty = 1, set = function (v) { qty = Math.min(Math.max(v, 1), g.CAJUE_CONFIG.MAX_QTY); $("#qv").textContent = qty; $("#addB").dataset.qty = qty; };
+    var qty = 1, set = function (v) { qty = Math.min(Math.max(v, 1), g.CAJUE_CONFIG.MAX_QTY); $("#qv").textContent = qty; if ($("#addB")) $("#addB").dataset.qty = qty; };
     $("#qm").onclick = function () { set(qty - 1); }; $("#qp").onclick = function () { set(qty + 1); };
     var tr = $("#track"), slides = tr.children, dots = $("#dots").children;
     var load = function (im) { if (im.dataset.src) { im.src = im.dataset.src; im.removeAttribute("data-src"); } };

@@ -1,7 +1,7 @@
 /* Cart logic: no DOM. Persists to localStorage (demo only: nothing is sent anywhere). */
 (function (g) {
   var C = g.CAJUE_CONFIG, KEY = "cajue-demo-cart-v1", items = [], subs = [];
-  var find = function (id) { return (g.CAJUE_PRODUCTS || []).filter(function (p) { return p.id === id; })[0]; };
+  var find = function (id) { return (g.CAJUE_PRODUCTS || []).filter(function (p) { return p.id === id && !p.soldOut; })[0]; };
   var clamp = function (q) { return Math.min(Math.max(q, 0), C.MAX_QTY); };
   var ok = function (q) { return typeof q === "number" && isFinite(q) && Math.floor(q) === q; };
   function load() {

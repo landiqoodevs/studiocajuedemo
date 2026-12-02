@@ -15,6 +15,11 @@
        After running `node scripts/fetch-images.mjs`, change to "assets/images/products/". */
     IMAGE_BASE: "https://studiocajue.com/images/",
 
+    /* LIVE DATA (optional). Paste your Supabase Project URL + the PUBLIC anon key. Leave empty to use the built-in catalogue only. */
+    SUPABASE_URL: "https://trkxmfobpyogevbvgkdq.supabase.co",
+    SUPABASE_ANON_KEY: "sb_publishable_3nvEDxCIosVfFT3q1IxOtw_17pVwIeM",
+    BUCKET: "product-images",
+    EMPTY_MEANS_EMPTY: false, // false: if the dashboard has no published products yet, keep showing the built-in catalogue. true: show an empty shop.
     CURRENCY: "₹",
     LEAD_TIME: "5-7 days",
     MAX_QTY: 10,

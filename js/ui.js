@@ -4,19 +4,21 @@
   var root = d.body.dataset.root || "./";
   var $ = function (s, r) { return (r || d).querySelector(s); };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
-  function img(p, i) { var f = p.images[i]; if (!f) return ""; var b = C.IMAGE_BASE; if (!/^https?:/.test(b)) b = root + b; return b + f; }
+  function img(p, i) { var f = p.images[i]; if (!f) return ""; if (/^https?:/.test(f)) return f; var b = C.IMAGE_BASE; if (!/^https?:/.test(b)) b = root + b; return b + f; }
   var pUrl = function (p) { return root + "pages/product.html?p=" + p.slug; };
-  var price = function (p) { return '<s><span class="vh">Was </span>' + WA.money(p.was) + '</s> <span class="now"><span class="vh">Now </span>' + WA.money(p.price) + "</span>"; };
+  var price = function (p) { return (p.was ? '<s><span class="vh">Was </span>' + WA.money(p.was) + '</s> ' : '') + '<span class="now"><span class="vh">Now </span>' + WA.money(p.price) + "</span>"; };
 
   function card(p, cls) {
     return '<article class="card reveal ' + (cls || "") + '"><a class="tile" href="' + pUrl(p) + '" data-alt="' + esc(img(p, 1)) + '" aria-label="View ' + esc(p.name) + '">' +
       '<img src="' + esc(img(p, 0)) + '" width="800" height="1000" loading="lazy" decoding="async" alt="' + esc(p.name) + '"><span class="tag">' + p.colour + "</span></a>" +
-      '<div class="meta"><h3><a href="' + pUrl(p) + '">' + esc(p.name) + '</a></h3><p class="price">' + price(p) + '</p><div class="row"><a class="link" href="' + pUrl(p) + '">View bag</a><button class="btn sm" data-add="' + p.id + '">Add to bag</button></div></div></article>';
+      '<div class="meta"><h3><a href="' + pUrl(p) + '">' + esc(p.name) + '</a></h3><p class="price">' + price(p) + '</p><div class="row"><a class="link" href="' + pUrl(p) + '">View bag</a>' + (p.soldOut ? '<button class="btn sm" disabled>Sold out</button>' : '<button class="btn sm" data-add="' + p.id + '">Add to bag</button>') + '</div></div></article>';
   }
 
+  function barText() { var A = (g.CAJUE_ANN || [])[0]; if (!A) return "<span>Made to order · ready in " + C.LEAD_TIME + " · order on WhatsApp</span>";
+    return "<span>" + esc(A.title) + ": " + esc(A.message) + (A.link_url && /^https?:/i.test(A.link_url) ? ' <a href="' + esc(A.link_url) + '" target="_blank" rel="noopener"><u>' + esc(A.link_label || "Learn more") + "</u></a>" : "") + "</span>"; }
   function shell() {
     d.body.insertAdjacentHTML("afterbegin",
-      '<a class="skip" href="#main">Skip to content</a><div class="bar"><span>Made to order · ready in ' + C.LEAD_TIME + " · order on WhatsApp</span>" + (C.DEMO_MODE ? '<span class="demo">Preview mode</span>' : "") + "</div>" +
+      '<a class="skip" href="#main">Skip to content</a><div class="bar">' + barText() + (C.DEMO_MODE ? '<span class="demo">Preview mode</span>' : "") + "</div>" +
       '<header class="hd"><div class="wrap hd-in"><a class="brand" href="' + root + 'index.html"><img src="' + root + 'assets/images/logo/logo.webp" width="32" height="24" alt=""><span>studiocajue</span></a>' +
       '<nav class="menu" id="menu" aria-label="Main"><a href="' + root + 'pages/shop.html">Shop</a><a href="' + root + 'index.html#colours">Colours</a><a href="' + root + 'index.html#how">How to order</a><a href="' + root + 'index.html#about">About</a><a href="' + root + 'index.html#faq">Good to know</a></nav>' +
       '<div class="tools"><button class="ib" id="sBtn" aria-label="Search"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><button class="ib" id="bBtn" aria-label="Open bag">Bag <b id="cnt">0</b></button><button class="ib burger" id="mBtn" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></div></header>');
